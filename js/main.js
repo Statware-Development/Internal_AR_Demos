@@ -19,6 +19,8 @@ const entries = [];              // un registro por target (modelo, mixer, estad
 const clock = new THREE.Clock();
 const gltfLoader = new GLTFLoader();
 let currentMindar = null;
+const SPAWN_SCALE_MULTIPLIER = 0.5;
+const SPAWN_DURATION = 0.8;
 
 const easeOutBack = (t) => {
   const c1 = 1.70158, c3 = c1 + 1;
@@ -238,7 +240,7 @@ async function start() {
       rawPosition, rawQuaternion, rawScale, smoothPosition, smoothQuaternion, smoothScale,
       hasSmoothedPose: false,
     };
-    group.scale.setScalar(0.0001);
+    group.scale.setScalar(0);
     entries.push(entry);
 
     anchor.onTargetFound = () => {
@@ -292,8 +294,8 @@ async function start() {
 
       // Entrada con rebote al detectar la página
       if (e.appear < 1) {
-        e.appear = Math.min(1, e.appear + delta * 2.5);
-        e.group.scale.setScalar(Math.max(0.0001, e.baseScale * easeOutBack(e.appear)));
+        e.appear = Math.min(1, e.appear + delta / SPAWN_DURATION);
+        e.group.scale.setScalar(Math.max(0, e.baseScale * SPAWN_SCALE_MULTIPLIER * easeOutBack(e.appear)));
       }
 
       e.mixer?.update(delta);                     // animaciones del .glb

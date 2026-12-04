@@ -49,6 +49,7 @@ Todo está en `js/config.js`. El ancho del marcador mide **1 unidad**, así que 
 El bucle de render está en `js/main.js` (`renderer.setAnimationLoop`) y ya expone `delta` y `elapsed`. Hay tres puntos de extensión:
 
 - **Animaciones del `.glb`:** se reproducen solas mediante `AnimationMixer`.
+- **Entrada de marcadores:** cada aparición escala el modelo desde cero hasta su escala configurada durante 0.8 segundos, sin rotación adicional. Cambia `SPAWN_SCALE_MULTIPLIER` en `js/main.js` para ajustar la escala final: `1` usa el valor `scale` de cada modelo en `config.js`, valores menores lo reducen y valores mayores lo amplían.
 - **`onUpdate` por página:** en `config.js` puedes asignar `onUpdate: (entry, delta, elapsed) => { ... }`; `entry.object` es el modelo y `entry.group` el contenedor que se escala/posiciona.
 - **Eventos:** `anchor.onTargetFound` / `onTargetLost` en `main.js` son el lugar para disparar animaciones, sonidos o transiciones.
 
