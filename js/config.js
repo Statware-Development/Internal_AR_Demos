@@ -49,7 +49,7 @@ export const CONFIG = {
       placeholder: { type: 'torusKnot', color: 0x2ec4b6 },
       scale: 1,
       position: [0, 0, 0.25],   // x, y, z (z = altura sobre la hoja)
-      rotation: [0, 0, 0],      // radianes
+      rotation: [1.2, 0, 0],      // radianes
       // Hook opcional para animaciones personalizadas: (entry, delta, elapsed) => {}
       onUpdate: null,
     },
@@ -63,7 +63,7 @@ export const CONFIG = {
       placeholder: { type: 'cone', color: 0xff9f1c },
       scale: 1,
       position: [0, 0, 0.25],
-      rotation: [0, 3.1416, 0],
+      rotation: [1.2, 3.1416, 0],
       onUpdate: null,
     },
     {
@@ -76,7 +76,7 @@ export const CONFIG = {
       placeholder: { type: 'cone', color: 0xe71d36 },
       scale: 1,
       position: [0, 0, 0.25],
-      rotation: [0, 0, 0],
+      rotation: [1.2, 0, 0],
       onUpdate: null,
     },
     {
@@ -89,7 +89,7 @@ export const CONFIG = {
       placeholder: { type: 'cone', color: 0x5e60ce },
       scale: 1,
       position: [0, 0, 0.25],
-      rotation: [0, 0, 0],
+      rotation: [1.2, 0, 0],
       onUpdate: null,
     },
   ],
