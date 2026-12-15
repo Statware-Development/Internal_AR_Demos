@@ -7,8 +7,10 @@ import { createPlaceholder } from './placeholders.js';
 const $ = (id) => document.getElementById(id);
 const ui = {
   loading: $('loading'), loadingText: $('loading-text'),
-  hint: $('hint'), hintText: $('hint-text'),
-  card: $('card'), cardTitle: $('card-title'), cardText: $('card-text'),
+  hint: $('hint'), hintText: $('hint-text'), hintImage: $('hint-image'),
+  bubble: $('bubble'), bubbleTitle: $('bubble-title'), bubbleText: $('bubble-text'),
+  bubbleSteps: $('bubble-steps'), bubblePages: $('bubble-pages'),
+  bubblePagesLabel: $('bubble-pages-label'), bubbleThumbs: $('bubble-thumbs'), bubbleNext: $('bubble-next'),
   progress: $('progress'),
   error: $('error'), errorText: $('error-text'), retry: $('retry'),
 };
@@ -127,6 +129,49 @@ function buildProgress() {
   });
 }
 
+function setText(el, text) {
+  el.textContent = text || '';
+  el.classList.toggle('hidden', !text);
+}
+
+/** Llena el globo con los textos de la página (ver config.js). Lo que venga vacío se oculta. */
+function fillBubble(t) {
+  setText(ui.bubbleTitle, t.title);
+  setText(ui.bubbleText, t.description);
+  setText(ui.bubbleNext, t.next);
+
+  const steps = t.steps ?? [];
+  ui.bubbleSteps.replaceChildren(...steps.map((text) => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
+  ui.bubbleSteps.classList.toggle('hidden', steps.length === 0);
+
+  // Junto a las instrucciones se muestran las miniaturas de las demás páginas.
+  const pages = steps.length ? CONFIG.targets.filter((p) => p !== t && p.image) : [];
+  ui.bubblePagesLabel.textContent = CONFIG.texts.pagesToScan;
+  ui.bubbleThumbs.replaceChildren(...pages.map((p) => {
+    const img = document.createElement('img');
+    img.src = p.image;
+    img.alt = p.title;
+    return img;
+  }));
+  ui.bubblePages.classList.toggle('hidden', pages.length === 0);
+}
+
+/** Mueve la punta del globo para que apunte al modelo en pantalla. */
+const tailPoint = new THREE.Vector3();
+function updateBubbleTail(entry, camera, canvas) {
+  entry.group.getWorldPosition(tailPoint).project(camera);
+  if (!Number.isFinite(tailPoint.x)) return;
+  const view = canvas.getBoundingClientRect();
+  const bubble = ui.bubble.getBoundingClientRect();
+  const x = view.left + ((tailPoint.x + 1) / 2) * view.width - bubble.left;
+  const margin = 36; // evita las esquinas redondeadas
+  ui.bubble.style.setProperty('--tail-x', `${Math.min(Math.max(x, margin), bubble.width - margin)}px`);
+}
+
 function refreshUI() {
   ui.progress.querySelectorAll('span').forEach((s) => {
     const i = Number(s.dataset.index);
@@ -137,19 +182,21 @@ function refreshUI() {
   if (visibleNow.size > 0) {
     const i = [...visibleNow][0];
     const t = CONFIG.targets.find((x) => x.index === i);
-    ui.cardTitle.textContent = t.title;
-    ui.cardText.textContent = t.message;
-    ui.card.classList.remove('hidden');
+    fillBubble(t);
+    ui.bubble.classList.remove('hidden');
     ui.hint.classList.add('hidden');
     return;
   }
 
-  ui.card.classList.add('hidden');
+  ui.bubble.classList.add('hidden');
   const T = CONFIG.texts;
   const nextUnseen = CONFIG.targets.find((t) => !seen.has(t.index));
   if (seen.size === 0) ui.hintText.textContent = T.scanCover;
   else if (nextUnseen) ui.hintText.textContent = T.scanNext(nextUnseen.title);
   else ui.hintText.textContent = T.scanAgain;
+  const hintImage = seen.size > 0 ? nextUnseen?.image : null;
+  if (hintImage) ui.hintImage.src = hintImage;
+  ui.hintImage.classList.toggle('hidden', !hintImage);
   ui.hint.classList.remove('hidden');
 }
 
@@ -304,6 +351,9 @@ async function start() {
     }
 
     renderer.render(scene, camera);
+
+    const tracked = entries.find((e) => visibleNow.has(e.def.index));
+    if (tracked) updateBubbleTail(tracked, camera, renderer.domElement);
   });
 }
 

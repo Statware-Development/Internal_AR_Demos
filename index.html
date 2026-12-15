@@ -34,13 +34,23 @@
   <!-- Indicación de escaneo (marco + texto) -->
   <section id="hint" class="hidden" aria-live="polite">
     <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <p id="hint-text"></p>
+    <div class="hint-box">
+      <img id="hint-image" class="hidden" alt="" />
+      <p id="hint-text"></p>
+    </div>
   </section>
 
-  <!-- Tarjeta que aparece al detectar una página -->
-  <section id="card" class="hidden" aria-live="polite">
-    <h2 id="card-title"></h2>
-    <p id="card-text"></p>
+  <!-- Globo de texto que aparece al detectar una página (contenido en js/config.js) -->
+  <section id="bubble" class="hidden" aria-live="polite">
+    <i class="tail" aria-hidden="true"></i>
+    <h2 id="bubble-title"></h2>
+    <p id="bubble-text"></p>
+    <ol id="bubble-steps"></ol>
+    <div id="bubble-pages">
+      <p id="bubble-pages-label"></p>
+      <div id="bubble-thumbs"></div>
+    </div>
+    <p id="bubble-next"></p>
   </section>
 
   <!-- Progreso: portada + páginas -->

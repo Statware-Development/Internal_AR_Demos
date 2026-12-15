@@ -44,6 +44,17 @@ Recomendaciones: formato glTF binario (`.glb`), idealmente < 5 MB por modelo, te
 ### 3. Ajustar escala, posición y textos
 Todo está en `js/config.js`. El ancho del marcador mide **1 unidad**, así que `scale: 0.4` equivale a un modelo de ~40 % del ancho de la hoja (si el modelo mide 1 unidad). `position: [x, y, z]` mueve el modelo; `z` es la altura sobre la hoja.
 
+### 4. Globos de texto
+Al escanear una página aparece un globo sobre la pantalla con una punta que sigue al modelo. Su contenido se edita en `targets` dentro de `js/config.js`:
+
+| Campo | Qué es |
+|---|---|
+| `title` | Nombre del producto |
+| `description` | Descripción del producto (recomendado: 1 a 3 líneas) |
+| `next` | Aviso al pie del globo; `''` lo oculta |
+| `steps` | Instrucciones numeradas (se usan en la portada) |
+| `image` | Miniatura de la página, para indicar cuál hay que buscar |
+
 ## Animaciones y movimientos más complejos
 
 El bucle de render está en `js/main.js` (`renderer.setAnimationLoop`) y ya expone `delta` y `elapsed`. Hay tres puntos de extensión:

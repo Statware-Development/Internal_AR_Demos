@@ -3,6 +3,8 @@
   --accent: #2b99d8;
   --ink: #f4f6f8;
   --panel: rgba(16, 20, 27, 0.82);
+  --bubble: rgb(16, 20, 27);
+  --accent-soft: #7cc6f2;
   --panel-line: rgba(255, 255, 255, 0.14);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -71,28 +73,63 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .frame i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 8px; }
 @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
-#hint-text {
-  margin: 0; max-width: min(86vw, 380px);
+#hint .hint-box {
+  display: flex; align-items: center; gap: 14px;
+  max-width: min(86vw, 380px);
   padding: 12px 18px; border-radius: 12px;
   background: var(--panel); border: 1px solid var(--panel-line);
-  text-align: center; line-height: 1.4; font-size: 1rem;
   backdrop-filter: blur(6px);
 }
+#hint-image { flex: none; width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+#hint-text { margin: 0; line-height: 1.4; font-size: 1rem; text-align: center; }
+#hint-image:not(.hidden) + #hint-text { text-align: left; }
 
-/* Tarjeta de página detectada */
-#card {
+/* Globo de texto (portada y productos) */
+#bubble {
+  --tail-x: 50%;            /* main.js la actualiza para que la punta siga al modelo */
   position: fixed; z-index: 10;
   left: 16px; right: 16px;
   bottom: calc(24px + var(--safe-bottom));
   max-width: 440px; margin: 0 auto;
-  padding: 14px 18px;
-  background: var(--panel); border: 1px solid var(--panel-line); border-left: 4px solid var(--accent);
-  border-radius: 12px; backdrop-filter: blur(6px);
+  padding: 16px 20px;
+  background: var(--bubble); border: 2px solid var(--accent);
+  border-radius: 20px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
   animation: rise 0.28s ease-out;
 }
-#card h2 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 650; }
-#card p { margin: 0; line-height: 1.4; color: rgba(244, 246, 248, 0.85); }
+#bubble .tail {
+  position: absolute; top: -12px; left: var(--tail-x);
+  width: 20px; height: 20px; margin-left: -10px;
+  background: var(--bubble);
+  border: solid var(--accent); border-width: 2px 0 0 2px; border-top-left-radius: 4px;
+  transform: rotate(45deg);
+}
+#bubble h2 { margin: 0; font-size: 1.2rem; font-weight: 650; line-height: 1.25; text-wrap: balance; }
+#bubble p { margin: 6px 0 0; line-height: 1.45; }
+#bubble-steps { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 8px; }
+#bubble-steps li { counter-increment: step; display: flex; gap: 10px; line-height: 1.4; }
+#bubble-steps li::before {
+  content: counter(step); flex: none;
+  width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%;
+  background: var(--accent); color: #07211e; text-align: center; font-weight: 700; font-size: 0.9rem;
+}
+#bubble #bubble-pages-label { margin-top: 14px; font-size: 0.85rem; color: rgba(244, 246, 248, 0.75); }
+#bubble-thumbs { display: flex; gap: 8px; margin-top: 8px; }
+#bubble-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+#bubble #bubble-next {
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--panel-line);
+  font-size: 0.9rem; font-weight: 600; color: var(--accent-soft);
+}
 @keyframes rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Celular en horizontal: el globo va a la derecha para no tapar el modelo */
+@media (orientation: landscape) and (max-height: 500px) {
+  #bubble { left: auto; right: calc(16px + env(safe-area-inset-right, 0px)); width: min(320px, 42vw); }
+  #bubble .tail, #bubble-pages { display: none; }
+  #hint { flex-direction: row; }
+  .frame { width: auto; height: 70vh; }
+}
 
 /* Progreso */
 #progress {
@@ -111,5 +148,5 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #progress span.active { background: var(--accent); color: #07211e; border-color: var(--accent); font-weight: 650; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar span, .frame i, #card { animation: none; }
+  .bar span, .frame i, #bubble { animation: none; }
 }
